@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// Terra Security Firestore rules.
+//
+// The FastAPI backend is the only writer: it uses the Admin SDK, which bypasses
+// these rules. Every browser/Android SDK client is read-only, and only for
+// signed-in accounts whose Firebase custom claims say admin or security.
+//
+// The API also enforces roles itself, so a missing claim can never grant write
+// access even if these rules were misconfigured.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function role() {
+      return request.auth.token.get('role', '');
+    }
+    function isAdmin() {
+      return signedIn() && role() == 'admin';
+    }
+    function isSecurity() {
+      return signedIn() && role() == 'security';
+    }
+    function mayReadOperations() {
+      return isAdmin() || isSecurity();
+    }
+
+    match /admins/{adminId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /security_team/{memberId} {
+      allow read: if mayReadOperations();
+      allow write: if false;
+    }
+
+    match /cameras/{cameraId} {
+      allow read: if mayReadOperations();
+      allow write: if false;
+    }
+
+    match /incidents/{incidentId} {
+      allow read: if mayReadOperations();
+      allow write: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if mayReadOperations();
+      allow write: if false;
+    }
+
+    match /emergency_contacts/{contactId} {
+      allow read: if mayReadOperations();
+      allow write: if false;
+    }
+
+    match /ai_events/{eventId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Anything not named above stays closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

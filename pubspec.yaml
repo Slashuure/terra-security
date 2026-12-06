@@ -1,0 +1,23 @@
+name: terra_security
+description: Terra Security - camera monitoring and site supervision demo UI.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  # Wide range on purpose: this project runs on old and new Flutter SDKs alike.
+  sdk: ">=2.17.0 <4.0.0"
+
+dependencies:
+  # NOTHING ELSE IS NEEDED.
+  # The app deliberately uses zero third-party packages so that `pub get`
+  # succeeds instantly on FlutLab / any online IDE, with no "Target of URI
+  # doesn't exist: package:..." failures.
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

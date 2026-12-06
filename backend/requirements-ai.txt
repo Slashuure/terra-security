@@ -1,0 +1,6 @@
+# Optional computer-vision stack. The API runs without it and reports
+# /api/v1/ai/health as unavailable; install this only when you need detection.
+-r requirements.txt
+opencv-python-headless==4.10.0.84
+ultralytics==8.3.49
+numpy>=1.26,<3

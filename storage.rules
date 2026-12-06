@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Incident evidence is uploaded by the API only (Admin SDK). Clients may read
+// images when they hold an admin or security claim, but never upload, replace
+// or delete them. The API also returns a short-lived signed URL, so a client
+// without claims can still render evidence that an admin shared.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function role() {
+      return request.auth.token.get('role', '');
+    }
+
+    match /incidents/{incidentId}/{fileName} {
+      allow read: if signedIn() && (role() == 'admin' || role() == 'security');
+      allow write: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

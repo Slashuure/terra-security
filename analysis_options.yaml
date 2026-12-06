@@ -1,0 +1,13 @@
+# Analysis options
+
+# No `include: package:flutter_lints/flutter.yaml` on purpose: that package is
+# not in pubspec.yaml, and an include pointing at a missing package produces
+# the same "Target of URI doesn't exist" failure that broke the build on
+# FlutLab. Everything below uses only the built-in analyzer.
+
+analyzer:
+  errors:
+    # dart:html is used in exactly one file (lib/dialer_web.dart) to open a
+    # tel: link without any package. It is web-only by design.
+    deprecated_member_use: ignore
+    avoid_web_libraries_in_flutter: ignore
